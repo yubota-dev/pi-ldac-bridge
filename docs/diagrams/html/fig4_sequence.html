@@ -1,0 +1,50 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;font-family:"Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><text x="40" y="42" font-size="26" font-weight="bold" fill="#1f2933" text-anchor="start">図4 再生開始のシーケンス（start_stream）</text>
+<text x="40" y="70" font-size="15" font-weight="normal" fill="#52606d" text-anchor="start">イヤホンがつながってから、PC の音がイヤホンに届くまで</text>
+<rect x="15" y="90" width="190" height="44" rx="10" fill="#fdecec" stroke="#b8322f" stroke-width="2"/>
+<text x="110.0" y="117.5" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">bridge.rb</text>
+<line x1="110" y1="134" x2="110" y2="640" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="250" y="90" width="190" height="44" rx="10" fill="#fff" stroke="#3e4c59" stroke-width="2"/>
+<text x="345.0" y="117.5" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">PC / iPhone</text>
+<line x1="345" y1="134" x2="345" y2="640" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="495" y="90" width="190" height="44" rx="10" fill="#fff" stroke="#3e4c59" stroke-width="2"/>
+<text x="590.0" y="117.5" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">カーネル (configfs)</text>
+<line x1="590" y1="134" x2="590" y2="640" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="745" y="90" width="190" height="44" rx="10" fill="#fff" stroke="#3e4c59" stroke-width="2"/>
+<text x="840.0" y="117.5" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">PipeWire (pactl)</text>
+<line x1="840" y1="134" x2="840" y2="640" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="990" y="90" width="190" height="44" rx="10" fill="#fff" stroke="#3e4c59" stroke-width="2"/>
+<text x="1085.0" y="117.5" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">BlueZ / イヤホン</text>
+<line x1="1085" y1="134" x2="1085" y2="640" stroke="#9aa5b1" stroke-width="1.5" stroke-dasharray="4 4"/>
+<defs><marker id="m33180666" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,170 832,170" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m33180666)"/>
+<text x="475.0" y="163" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">① コーデックを確認（list sinks）</text>
+<defs><marker id="m36789218" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,215 832,215" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m36789218)"/>
+<text x="475.0" y="208" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">② ldac でなければ list-codecs で番号を引き switch-codec</text>
+<defs><marker id="m8427468" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="840,245 1077,245" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m8427468)"/>
+<text x="962.5" y="238" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">コーデック再交渉</text>
+<defs><marker id="m20548562" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,290 582,290" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m20548562)"/>
+<text x="350.0" y="283" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">③ USB ガジェットを確認（無ければ ldac-gadget up）</text>
+<defs><marker id="m77506424" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="590,335 353,335" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m77506424)"/>
+<text x="467.5" y="328" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">起動時から USB 接続済み（抜き挿ししない）</text>
+<defs><marker id="m13730689" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,395 832,395" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m13730689)"/>
+<text x="475.0" y="388" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">④ USB 入力が現れるまで待つ（最大 20 秒）</text>
+<defs><marker id="m77893215" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,445 832,445" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m77893215)"/>
+<text x="475.0" y="438" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">⑤ pw-link で直結（FL・FR の 2 本）</text>
+<defs><marker id="m26301347" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="110,495 832,495" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m26301347)"/>
+<text x="475.0" y="488" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">⑥ set-default-sink（イヤホン）</text>
+<defs><marker id="m15463855" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="345,570 582,570" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m15463855)"/>
+<defs><marker id="m42106879" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="590,570 832,570" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m42106879)"/>
+<defs><marker id="m87444962" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="840,570 1077,570" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m87444962)"/>
+<text x="715" y="556" font-size="14" font-weight="bold" fill="#2f6db5" text-anchor="middle">音声：PC → USB → PipeWire → LDAC（bridge.rb は通らない）</text>
+<rect x="40" y="590" width="400" height="44" rx="6" fill="#f7f7f7" stroke="#cbd2d9"/>
+<text x="52" y="617" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">①〜⑥はすべて sh / capture でコマンドを呼ぶだけ</text></svg></body></html>

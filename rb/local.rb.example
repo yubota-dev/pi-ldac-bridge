@@ -1,0 +1,3 @@
+# 実機ごとの設定。rb/local.rb に写して書き換える (rb/local.rb は git に入れない)。
+# イヤホンの Bluetooth アドレス。`bluetoothctl devices` で確認する。
+BT_MAC = "XX:XX:XX:XX:XX:XX"

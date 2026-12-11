@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;font-family:"Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><text x="40" y="42" font-size="26" font-weight="bold" fill="#1f2933" text-anchor="start">図6 PipeWire の中：音のペースは Bluetooth の出口が決める</text>
+<text x="40" y="70" font-size="15" font-weight="normal" fill="#52606d" text-anchor="start">driver が 1,024 サンプル（96kHz で約 10.7ms）ごとに処理を起こし、follower がその分を渡す</text>
+<rect x="30" y="110" width="230" height="150" rx="10" fill="#e6f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="145.0" y="151.5" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">alsa_input（USB）</text>
+<text x="145.0" y="171.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">S32LE / 96kHz</text>
+<text x="145.0" y="191.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">follower（従う側）</text>
+<text x="145.0" y="211.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">priority.driver = 100</text>
+<text x="145.0" y="231.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">headroom = 4096</text>
+<rect x="330" y="110" width="250" height="150" rx="10" fill="#e6f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="455.0" y="161.5" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">直結（pw-link）</text>
+<text x="455.0" y="181.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">capture_FL → playback_FL</text>
+<text x="455.0" y="201.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">capture_FR → playback_FR</text>
+<text x="455.0" y="221.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">中継なし・変換なし</text>
+<rect x="650" y="110" width="250" height="150" rx="10" fill="#fdecec" stroke="#b8322f" stroke-width="2"/>
+<text x="775.0" y="151.5" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">bluez_output（LDAC）</text>
+<text x="775.0" y="171.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">F32LE / 96kHz / hq</text>
+<text x="775.0" y="191.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">driver（ペースを決める）</text>
+<text x="775.0" y="211.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">1,024 サンプルごと</text>
+<text x="775.0" y="231.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">≒ 10.7ms</text>
+<rect x="970" y="110" width="200" height="150" rx="10" fill="#eef1f4" stroke="#3e4c59" stroke-width="2"/>
+<text x="1070.0" y="161.5" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">hci0 → イヤホン</text>
+<text x="1070.0" y="181.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">UART 300 万ボー</text>
+<text x="1070.0" y="201.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">実測 1,026kbps</text>
+<text x="1070.0" y="221.5" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">Wi-Fi は停止</text>
+<defs><marker id="m30155063" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="260,185 330,185" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m30155063)"/>
+<defs><marker id="m34503399" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="580,185 650,185" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m34503399)"/>
+<defs><marker id="m47511967" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>
+<polyline points="900,185 970,185" fill="none" stroke="#2f6db5" stroke-width="5" marker-end="url(#m47511967)"/>
+<defs><marker id="m16079181" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b8322f"/></marker></defs>
+<polyline points="775,260 775,300 145,300 145,262" fill="none" stroke="#b8322f" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#m16079181)"/>
+<text x="460" y="292" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">10.7ms ごとに「次の 1,024 サンプルを出せ」</text>
+<text x="40" y="360" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">実機で確かめた組み合わせ（入口・全体・出口の速さと、driver の役）</text>
+<rect x="40" y="378" width="1120" height="48" rx="6" fill="#fbefef" stroke="#b8322f"/>
+<text x="56" y="408" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">USB 96k / 全体 48k / BT 48k、driver=USB</text>
+<text x="500" y="408" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">USB を 2 倍速で読み、音の 50% が無音</text>
+<text x="1120" y="408" font-size="15" font-weight="bold" fill="#b8322f" text-anchor="middle">NG</text>
+<rect x="40" y="434" width="1120" height="48" rx="6" fill="#fbefef" stroke="#b8322f"/>
+<text x="56" y="464" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">USB 96k / 全体 96k / BT 48k、driver=USB</text>
+<text x="500" y="464" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">BT へ送る量が 28% しかない</text>
+<text x="1120" y="464" font-size="15" font-weight="bold" fill="#b8322f" text-anchor="middle">NG</text>
+<rect x="40" y="490" width="1120" height="48" rx="6" fill="#fbefef" stroke="#b8322f"/>
+<text x="56" y="520" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">すべて 96k、driver=USB</text>
+<text x="500" y="520" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">PipeWire 上は再生中なのに、電波への送信量 0kbps</text>
+<text x="1120" y="520" font-size="15" font-weight="bold" fill="#b8322f" text-anchor="middle">NG</text>
+<rect x="40" y="546" width="1120" height="48" rx="6" fill="#fbefef" stroke="#b8322f"/>
+<text x="56" y="576" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">すべて 96k、driver=Bluetooth、中継あり</text>
+<text x="500" y="576" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">中継（module-loopback）の中が 48kHz、音の伸び縮みが入る</text>
+<text x="1120" y="576" font-size="15" font-weight="bold" fill="#b8322f" text-anchor="middle">NG</text>
+<rect x="40" y="602" width="1120" height="48" rx="6" fill="#eef6ea" stroke="#5d8a4f"/>
+<text x="56" y="632" font-size="14" font-weight="bold" fill="#1f2933" text-anchor="start">すべて 96k、driver=Bluetooth、直結</text>
+<text x="500" y="632" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">送信 1,026kbps、取りこぼし 0（2026-12-07）</text>
+<text x="1120" y="632" font-size="15" font-weight="bold" fill="#5d8a4f" text-anchor="middle">採用</text></svg></body></html>

@@ -1,0 +1,14 @@
+# USB ガジェット (音声 + ネットワーク) を起動時に作る (ldac-bridge)
+[Unit]
+Description=ldac-bridge USB gadget (UAC2 audio + NCM network)
+After=systemd-modules-load.service
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ldac-gadget up
+ExecStop=/usr/local/sbin/ldac-gadget down
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

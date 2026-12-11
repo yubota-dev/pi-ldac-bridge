@@ -1,0 +1,8 @@
+[Unit]
+Description=CPU governor performance (ldac-bridge: avoid audio xruns)
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > $g; done"
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target

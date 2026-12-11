@@ -1,0 +1,16 @@
+# ~/.config/systemd/user/ldac-bridge.service
+# PipeWire と同じユーザーセッションで動かす (pactl がそのまま届くように)。
+[Unit]
+Description=USB audio to Bluetooth LDAC bridge controller (mruby/c)
+After=pipewire.service pipewire-pulse.service wireplumber.service
+Wants=pipewire.service pipewire-pulse.service wireplumber.service
+
+[Service]
+ExecStart=%h/.local/bin/ldac-bridge
+# pactl の出力を英語に固定する (スクリプトが grep で読むため)
+Environment=LC_ALL=C
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

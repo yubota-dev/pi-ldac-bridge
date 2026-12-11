@@ -1,0 +1,56 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;font-family:"Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><text x="40" y="42" font-size="26" font-weight="bold" fill="#1f2933" text-anchor="start">図2 コンポーネント構成：C は「窓口」だけ、判断は Ruby</text>
+<text x="40" y="70" font-size="15" font-weight="normal" fill="#52606d" text-anchor="start">1 つのプロセスの中で、mruby/c の VM がタスクを 2 本並べて動かす</text>
+<rect x="30" y="95" width="620" height="545" rx="10" fill="#fff" stroke="#3e4c59" stroke-width="2"/>
+<text x="46" y="123" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">ldac-bridge プロセス</text>
+<rect x="55" y="140" width="570" height="95" rx="10" fill="#eef1f4" stroke="#3e4c59" stroke-width="2"/>
+<text x="71" y="168" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">C ホスト（src/main.c, 約 130 行）</text>
+<text x="71" y="192" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">mrbc_init：256KB のメモリプールで VM を起動</text>
+<text x="71" y="213" font-size="14" font-weight="normal" fill="#52606d" text-anchor="start">C メソッドを 4 つ登録：sh / capture / write_file / quit</text>
+<rect x="55" y="260" width="570" height="360" rx="10" fill="#fdecec" stroke="#b8322f" stroke-width="2"/>
+<text x="71" y="288" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">mruby/c VM（release3.4）</text>
+<rect x="80" y="305" width="380" height="165" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="96" y="333" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">タスク 1：bridge.rb（＋config.rb）</text>
+<text x="96" y="357" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">状態機械：イヤホン待ち → 準備</text>
+<text x="96" y="377" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">　　　　　→ 再生 → 後片付け</text>
+<text x="96" y="397" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">外の状態は、コマンドの結果が空かで判断</text>
+<text x="96" y="417" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">（正規表現が無いので切り出しは grep/cut）</text>
+<rect x="80" y="505" width="380" height="95" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="96" y="533" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="start">タスク 2：led.rb</text>
+<text x="96" y="557" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">$led を見て ACT LED を点滅させる</text>
+<text x="96" y="577" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">0 ゆっくり点滅 / 1 点灯 / 2 速い点滅</text>
+<rect x="485" y="460" width="125" height="50" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="547.5" y="481.0" font-size="15" font-weight="bold" fill="#1f2933" text-anchor="middle">$led</text>
+<text x="547.5" y="500.0" font-size="12" font-weight="normal" fill="#52606d" text-anchor="middle">グローバル変数</text>
+<defs><marker id="m82894907" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="460,440 530,460" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m82894907)"/>
+<text x="515" y="440" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">書く</text>
+<defs><marker id="m64017944" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="530,510 460,545" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m64017944)"/>
+<text x="520" y="548" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">読む</text>
+<rect x="830" y="120" width="340" height="80" rx="10" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="1000.0" y="156.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">pactl</text>
+<text x="1000.0" y="176.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">PipeWire の確認・コーデック切り替え</text>
+<rect x="830" y="225" width="340" height="80" rx="10" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="1000.0" y="261.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">pw-link</text>
+<text x="1000.0" y="281.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">USB 入力とイヤホン出力の直結</text>
+<rect x="830" y="330" width="340" height="80" rx="10" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="1000.0" y="366.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">bluetoothctl</text>
+<text x="1000.0" y="386.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">イヤホンの接続</text>
+<rect x="830" y="435" width="340" height="80" rx="10" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="1000.0" y="471.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">sudo ldac-gadget up</text>
+<text x="1000.0" y="491.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">USB ガジェットが無いときだけ作る</text>
+<rect x="830" y="540" width="340" height="80" rx="10" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="1000.0" y="576.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">/sys/class/leds/ACT</text>
+<text x="1000.0" y="596.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">LED</text>
+<defs><marker id="m16302491" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
+<polyline points="460,320 830,160" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#m16302491)"/>
+<defs><marker id="m33793862" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
+<polyline points="460,347 830,265" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#m33793862)"/>
+<defs><marker id="m15658912" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
+<polyline points="460,374 830,370" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#m15658912)"/>
+<defs><marker id="m49392679" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
+<polyline points="460,401 830,475" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#m49392679)"/>
+<text x="745" y="250" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">sh / capture</text>
+<defs><marker id="m49009027" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#b7791f"/></marker></defs>
+<polyline points="460,565 830,580" fill="none" stroke="#b7791f" stroke-width="2" marker-end="url(#m49009027)"/>
+<text x="745" y="600" font-size="15" font-weight="bold" fill="#b7791f" text-anchor="middle">write_file</text></svg></body></html>

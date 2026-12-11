@@ -1,0 +1,66 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;font-family:"Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675"><text x="40" y="42" font-size="26" font-weight="bold" fill="#1f2933" text-anchor="start">図3 状態遷移：bridge.rb のメインループ</text>
+<text x="40" y="70" font-size="15" font-weight="normal" fill="#52606d" text-anchor="start">カッコ内はメソッド名。LED の光り方は状態ごとに $led で切り替わる</text>
+<rect x="40" y="140" width="230" height="105" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="155.0" y="179.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">PipeWire 待ち</text>
+<text x="155.0" y="199.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">(wait_audio)</text>
+<text x="155.0" y="219.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">pactl info が通るまで</text>
+<rect x="345" y="140" width="230" height="105" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="460.0" y="169.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">イヤホン待ち</text>
+<text x="460.0" y="189.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">(wait_earphone)</text>
+<text x="460.0" y="209.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">5 秒ごとに connect</text>
+<text x="460.0" y="229.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">LED：ゆっくり点滅</text>
+<rect x="650" y="140" width="230" height="105" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="765.0" y="169.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">準備</text>
+<text x="765.0" y="189.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">(start_stream)</text>
+<text x="765.0" y="209.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">LDAC 確認 → USB 入力を待つ</text>
+<text x="765.0" y="229.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">→ 直結（pw-link）</text>
+<rect x="935" y="280" width="230" height="105" rx="10" fill="#fdecec" stroke="#b8322f" stroke-width="2"/>
+<text x="1050.0" y="319.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">異常</text>
+<text x="1050.0" y="339.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">10 秒待つ</text>
+<text x="1050.0" y="359.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">LED：速い点滅</text>
+<rect x="650" y="420" width="230" height="105" rx="10" fill="#e6f0fb" stroke="#2f6db5" stroke-width="2"/>
+<text x="765.0" y="449.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">再生中</text>
+<text x="765.0" y="469.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">3 秒ごとに直結を見張り</text>
+<text x="765.0" y="489.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">消えていればつなぎ直す</text>
+<text x="765.0" y="509.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">LED：点灯</text>
+<rect x="345" y="420" width="230" height="105" rx="10" fill="#fff" stroke="#b8322f" stroke-width="2"/>
+<text x="460.0" y="449.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">後片付け</text>
+<text x="460.0" y="469.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">(stop_stream)</text>
+<text x="460.0" y="489.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">直結を外す</text>
+<text x="460.0" y="509.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">USB は切らない</text>
+<rect x="40" y="420" width="230" height="105" rx="10" fill="#eef1f4" stroke="#3e4c59" stroke-width="2"/>
+<text x="155.0" y="459.0" font-size="17" font-weight="bold" fill="#1f2933" text-anchor="middle">電源オフ</text>
+<text x="155.0" y="479.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">sudo poweroff</text>
+<text x="155.0" y="499.0" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">（設定したときだけ）</text>
+<circle cx="155" cy="105" r="9" fill="#1f2933"/>
+<defs><marker id="m46130263" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="155,114 155,140" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m46130263)"/>
+<text x="185" y="112" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">起動</text>
+<defs><marker id="m49958082" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="270,192 345,192" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m49958082)"/>
+<text x="307" y="182" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">通った</text>
+<defs><marker id="m19253010" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="575,192 650,192" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m19253010)"/>
+<text x="612" y="182" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">現れた</text>
+<text x="612" y="225" font-size="11" font-weight="normal" fill="#52606d" text-anchor="middle">bluez_output</text>
+<defs><marker id="m94098231" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="765,245 765,420" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m94098231)"/>
+<text x="775" y="330" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">成功</text>
+<defs><marker id="m77055234" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="880,192 1050,192 1050,280" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m77055234)"/>
+<text x="960" y="182" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">失敗</text>
+<defs><marker id="m90125908" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="650,472 575,472" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m90125908)"/>
+<text x="612" y="412" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">イヤホン切断</text>
+<defs><marker id="m85710684" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="1050,385 1050,600 460,600 460,525" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m85710684)"/>
+<text x="760" y="592" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">10 秒後</text>
+<defs><marker id="m6365302" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="420,420 420,245" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m6365302)"/>
+<text x="430" y="320" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">ON_DISCONNECT</text>
+<text x="430" y="337" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">= :reconnect</text>
+<defs><marker id="m72094827" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#3e4c59"/></marker></defs>
+<polyline points="345,472 270,472" fill="none" stroke="#3e4c59" stroke-width="2" marker-end="url(#m72094827)"/>
+<text x="307" y="462" font-size="13" font-weight="normal" fill="#52606d" text-anchor="middle">:poweroff</text>
+<text x="40" y="290" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">60 秒つながらなければ quit 1</text>
+<text x="40" y="310" font-size="13" font-weight="normal" fill="#52606d" text-anchor="start">→ systemd が再起動</text></svg></body></html>
