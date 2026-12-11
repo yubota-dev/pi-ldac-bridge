@@ -140,7 +140,7 @@ scripts/setup.sh                 セットアップ
 scripts/pair.sh                  ペアリング
 scripts/measure.sh, longrun.sh   測定 (longrun.sh は CPU を多く使う。試聴中は使わない)
 conf/                            PipeWire / WirePlumber / systemd / tmpfiles の設定
-docs/design/                     基本設計書・詳細設計書
+docs/design/                     基本設計書・詳細設計書・プログラム詳細仕様・UML 図 (uml/)
 docs/environment.md              実機の版と設定の記録
 ```
 
@@ -149,3 +149,9 @@ mruby/c が担当するのは制御だけで、音声データは PipeWire が�
 ### mruby/c の版について
 
 `release3.4` に固定している。Trixie の `mrbc` (mruby 3.3) が出すバイトコードは `RITE0300` で、mruby/c 4.0 は `RITE0400` しか読まない。
+
+## ライセンス
+
+MIT ライセンス（[LICENSE](LICENSE)）。自由に使い、直し、配ってよい。無保証。
+
+ビルド時に取ってくる [mruby/c](https://github.com/mrubyc/mrubyc) は、このリポジトリには含めていない。mruby/c は BSD 3 条項ライセンスで、その条件に従う。
