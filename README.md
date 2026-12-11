@@ -152,6 +152,6 @@ mruby/c が担当するのは制御だけで、音声データは PipeWire が�
 
 ## ライセンス
 
-MIT ライセンス（[LICENSE](LICENSE)）。自由に使い、直し、配ってよい。無保証。
+このリポジトリのコードと文書は MIT ライセンスで公開している（全文は [LICENSE](LICENSE)）。使用・改変・再配布ができる。再配布するときは、著作権表示とライセンス文を残すこと。動作は保証しない。
 
-ビルド時に取ってくる [mruby/c](https://github.com/mrubyc/mrubyc) は、このリポジトリには含めていない。mruby/c は BSD 3 条項ライセンスで、その条件に従う。
+[mruby/c](https://github.com/mrubyc/mrubyc) は、このリポジトリに含めていない。`make` を実行したときに `vendor/mrubyc` へ取得する。mruby/c のライセンスは BSD 3-Clause License で、この MIT ライセンスとは別である。ビルドしたプログラムを配布するときは、mruby/c の著作権表示とライセンス文も添えること。
