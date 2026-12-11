@@ -1,0 +1,88 @@
+@startuml 09_class
+' クラス図: mruby/c にクラスは無いため、ファイル(=まとまり)ごとに
+' 定数・グローバル変数・関数を「クラスの形」で整理した図。
+' <<file>> = Ruby のファイル、<<C>> = src/main.c、<<global>> = グローバル変数
+' 関数の前の + は目印。Ruby 側は全部トップレベルの関数で、公開・非公開の区別は無い
+title ldac-bridge のデータと責務
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+class "src/main.c" as Host <<C>> {
+  MRBC_MEMORY_SIZE = 256 KB
+  CAPTURE_MAX = 2047
+  --
+  +sh(cmd) : Integer
+  +capture(cmd) : String
+  +write_file(path, s) : Boolean
+  +quit(code)
+  +main() : タスク 2 つを作り mrbc_run
+}
+
+class "rb/config.rb" as Config <<file>> {
+  WANT_CODEC = "ldac"
+  ON_DISCONNECT = :reconnect  (または :poweroff)
+  RETRY_SEC = 5
+  WATCH_SEC = 3
+}
+
+class "rb/local.rb" as Local <<file>> {
+  BT_MAC = "XX:XX:XX:XX:XX:XX"
+  .. 各自の値。git に入れない ..
+}
+
+class "rb/bridge.rb" as Bridge <<file>> {
+  MAC_US = BT_MAC の ":" を "_" に
+  CARD = "bluez_card." + MAC_US
+  LOST_CHECKS = 3
+  +log(msg)
+  -- PipeWire を読む --
+  +audio_ready?() : Boolean
+  +bt_sink() : String
+  +usb_source() : String
+  +bt_codec() : String
+  +bt_spec() : String
+  -- Bluetooth --
+  +bt_connect() : 終了コード
+  +codec_id() : String
+  +ensure_codec()
+  -- USB ガジェット --
+  +gadget_loaded?() : Boolean
+  +gadget_load() : Boolean
+  -- 直結 --
+  +link_clear()
+  +link_ok?(src, sink) : Boolean
+  +link_start(src, sink) : Boolean
+  +keep_link()
+  -- 状態ごとの処理 --
+  +wait_audio()
+  +wait_earphone()
+  +start_stream() : Boolean
+  +stop_stream()
+  +earphone_gone?() : Boolean
+}
+
+class "rb/led.rb" as Led <<file>> {
+  LED_DIR = "/sys/class/leds/ACT"
+  --
+  +led(on) : Boolean
+}
+
+class "グローバル変数" as Globals <<global>> {
+  $led : Integer  (0=接続待ち 1=再生中 2=異常)
+  .. タスク間で共有するのは $led だけ ..
+  $link_src : String  (いま直結している USB 入力, bridge.rb だけ)
+  $link_sink : String  (いま直結している出力, bridge.rb だけ)
+}
+
+Bridge ..> Config : 定数を使う
+Bridge ..> Local : BT_MAC を使う
+Bridge ..> Host : sh / capture / quit
+Led ..> Host : write_file
+Bridge --> Globals : $led を書く\n$link_* を読み書き
+Led --> Globals : $led を読む
+
+note "config.rb + local.rb + bridge.rb を\n1 つのバイトコード (タスク 1) にまとめる" as N1
+N1 .. Bridge
+@enduml

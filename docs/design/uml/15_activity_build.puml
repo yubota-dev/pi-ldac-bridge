@@ -1,0 +1,43 @@
+@startuml 15_activity_build
+' 活動図: ビルドと入れ方 (Makefile)
+title ビルドと入れ方 (make / make install)
+
+skinparam shadowing false
+
+start
+if (vendor/mrubyc/src/mrubyc.h がある?) then (いいえ)
+  :git clone --depth 1 -b release3.4 https://github.com/mrubyc/mrubyc.git vendor/mrubyc;
+else (はい)
+endif
+if (rb/local.rb がある?) then (いいえ)
+  :echo "rb/local.rb がありません。cp rb/local.rb.example rb/local.rb として BT_MAC を書いてください";
+  :exit 1;
+  end
+else (はい)
+endif
+fork
+  :mrbc -Bbridge_bytecode -o build/bridge_bc.c rb/config.rb rb/local.rb rb/bridge.rb\n(この順に 1 つのバイトコードへ);
+  :cc -c -O2 -Wall -DNDEBUG -Ivendor/mrubyc/src -Ivendor/mrubyc/hal/posix\n-o build/bridge_bc.o build/bridge_bc.c;
+fork again
+  :mrbc -Bled_bytecode -o build/led_bc.c rb/led.rb;
+  :cc -c ... -o build/led_bc.o build/led_bc.c;
+fork again
+  :cc -c ... -o build/main.o src/main.c;
+fork again
+  :cc -c ... -o build/vm_<名前>.o vendor/mrubyc/src/<名前>.c\n(alloc c_array c_hash c_math c_numeric c_object c_proc c_range\nc_string class console error global keyvalue load mrblib rrt0\nsymbol value vm);
+  :cc -c ... -o build/vm_hal.o vendor/mrubyc/hal/posix/hal.c;
+end fork
+:cc -o build/ldac-bridge (上の .o すべて);
+if (make install?) then (はい)
+  :install -D -m 755 build/ldac-bridge $HOME/.local/bin/ldac-bridge;
+  :systemctl --user restart ldac-bridge.service\n(失敗しても止めない);
+else (いいえ)
+endif
+stop
+
+note right
+  mrbc は apt の mruby 3.3 (RITE0300 を出す)。
+  mruby/c 4.0 は RITE0400 しか読めないので、
+  release3.4 に固定する。
+end note
+@enduml

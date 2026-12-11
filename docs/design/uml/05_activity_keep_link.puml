@@ -1,0 +1,35 @@
+@startuml 05_activity_keep_link
+' 活動図: 再生中の見張り。コマンドはコードのまま
+'   until earphone_gone?  { keep_link; sleep WATCH_SEC }   (rb/bridge.rb)
+title 再生中の見張り (keep_link と earphone_gone?)
+
+skinparam shadowing false
+
+start
+:$led = 1;
+while (earphone_gone?\n(16_activity_disconnect 参照)) is (false)
+  group keep_link
+    :src = usb_source\ncapture: pactl list short sources 2>/dev/null | cut -f2 | grep -v '\\.monitor$' | grep -m1 '^alsa_input\\.';
+    :sink = bt_sink\ncapture: pactl list short sinks 2>/dev/null | cut -f2 | grep -F -m1 'bluez_output.<MAC_US>';
+    if (src か sink が空?) then (はい)
+      :何もしない (return);
+    else (いいえ)
+      :link_ok?(src, sink)\ncapture: pw-link -l 2>/dev/null | grep -A1 '^<src>:capture_F[LR]$' | grep -c '<sink>:playback_F[LR]';
+      if (結果が "2"?) then (はい)
+        :何もしない (return);
+      else (いいえ)
+        :link_start(src, sink)\nsh: pw-link <src>:capture_FL <sink>:playback_FL >/dev/null 2>&1\nsh: pw-link <src>:capture_FR <sink>:playback_FR >/dev/null 2>&1\n$link_src = src, $link_sink = sink\nlink_ok?(src, sink) をもう一度;
+        if (結果が "2"?) then (はい)
+          :log "relinked: <src> -> <sink>";
+        else (いいえ)
+          :log "ERROR: relink failed (<src> -> <sink>)";
+        endif
+      endif
+    endif
+  end group
+  :sleep WATCH_SEC (3 秒);
+endwhile (true)
+:log "earphone disconnected";
+stop
+
+@enduml

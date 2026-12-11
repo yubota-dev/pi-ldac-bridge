@@ -1,0 +1,42 @@
+@startuml 14_activity_led
+' 活動図: led タスク (rb/led.rb)
+title led タスク (rb/led.rb)
+
+skinparam shadowing false
+
+start
+:LED_DIR = "/sys/class/leds/ACT";
+:write_file(LED_DIR + "/trigger", "none")\n(結果は見ない);
+:led(false) = write_file(LED_DIR + "/brightness", "0");
+if (true が返った?) then (いいえ)
+  :puts "[led] /sys/class/leds/ACT に書けないので LED 表示は無効";
+  stop
+else (はい)
+endif
+repeat
+  switch ($led)
+  case (1: 再生中)
+    :led(true) → brightness に "1";
+    :sleep_ms 1000;
+  case (2: 異常)
+    :led(true);
+    :sleep_ms 100;
+    :led(false);
+    :sleep_ms 100;
+  case (それ以外: 待ち)
+    :led(true);
+    :sleep_ms 500;
+    :led(false);
+    :sleep_ms 500;
+  endswitch
+repeat while (ずっと)
+detach
+
+note right
+  $led を見るのは 1 周に 1 回。値が変わってから
+  反映されるまで最大 1 秒。
+  bridge が sh / capture の中にいる間は進めない。
+  LED に書く権限は /etc/tmpfiles.d/ldac-bridge-led.conf
+  (trigger と brightness を 0666)。
+end note
+@enduml

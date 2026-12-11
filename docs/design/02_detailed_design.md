@@ -35,7 +35,7 @@
 | /boot/firmware/cmdline.txt | `modules-load=dwc2,g_ncm` を**入れない** | 旧式のガジェット（g_ncm）が USB を取ると、configfs の複合ガジェットを作れない |
 | USB ガジェット | configfs で作る（scripts/gadget.sh、3 章の後の 2.1） | 音声とネットワークを 1 本の USB で同時に使う |
 | sudo | パスワード無しで許すのは次の 2 つだけでよい。例（`sudo visudo -f` で /etc/sudoers.d/ の下に置く）: `<ユーザー> ALL=(root) NOPASSWD: /usr/local/sbin/ldac-gadget up, /usr/sbin/poweroff ""`（この限定した書き方での動作は未試験） | bridge.rb が `sudo -n` で、USB ガジェットを作る `ldac-gadget up` と、`ON_DISCONNECT = :poweroff` のときの `poweroff` を呼べるように |
-| rfkill | Bluetooth は unblock、**Wi-Fi は block** | Wi-Fi と Bluetooth は 1 本のアンテナを共用する。開発・保守は USB で行う |
+| Wi-Fi | **止める**: config.txt に `dtoverlay=disable-wifi`、NetworkManager は `nmcli radio wifi off` | Wi-Fi と Bluetooth は 1 本のアンテナを共用する。開発・保守は USB で行う |
 | CPU | cpu-performance.service で scaling_governor = performance | 省電力モードの速度切り替えで処理が遅れないように |
 | 実時間優先度 | **与えない**（user@.service の LimitRTPRIO を上げない） | 2026-12-06 に与えたところ、Wi-Fi・Bluetooth のドライバが動かなくなり、Pi が通信不能になって音も悪化した |
 
@@ -104,6 +104,8 @@ g_audio（旧式）からこの形に替えたとき、Windows からは別の�
 
 ## 5. ldac-bridge（mruby/c）
 
+この章は要約。コマンドそのもの、出力の切り出し方、手順、ログ、異常時の動き、試験項目は 03_program_spec.md に書く。
+
 ### 5.1 C メソッド（src/main.c）
 | メソッド | 引数 | 戻り値 | 実装 | 失敗時 |
 |---|---|---|---|---|
@@ -170,7 +172,7 @@ mruby/c 4.0（RITE0400）は apt の mrbc 3.3（RITE0300）と組めない。rel
 4. イヤホンをペアリングモードにして `./scripts/pair.sh` → `./scripts/pair.sh <MAC>`。Bonded が yes になること。
 5. rb/local.rb.example を rb/local.rb に写し、BT_MAC を書いて `make install`。
 6. PC から `ssh <ユーザー>@169.254.77.2` で入れることを確かめる。
-7. 確かめたら `sudo rfkill block wifi`。以後は USB 経由で保守する。
+7. 確かめたら `sudo nmcli radio wifi off` と、config.txt への `dtoverlay=disable-wifi` の追記。以後は USB 経由で保守する。rfkill block だけでは再起動で戻ることがある（2026-12-11 に実機で戻っていた）。
 8. PC のプレーヤーで出力先「スピーカー (2- Source/Sink)」（番号は PC により違う）を選ぶ。
 
 ## 8. 試験

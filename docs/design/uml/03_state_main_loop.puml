@@ -1,0 +1,38 @@
+@startuml 03_state_main_loop
+' 状態遷移図: rb/bridge.rb のメインループ
+' 状態の名前は 02_detailed_design.md の状態表にそろえる
+title bridge タスクの状態遷移
+
+skinparam shadowing false
+
+state "PipeWire 待ち" as s_pw
+s_pw : wait_audio\npactl info が通るまで 2 秒おき\n約 60 秒 (31 回目の失敗) で諦める
+state "イヤホン待ち" as s_wait
+s_wait : wait_earphone\n$led = 0\nbluetoothctl connect (timeout 20)\nRETRY_SEC=5 秒おきに再試行
+state "準備" as s_prep
+s_prep : start_stream\n(04_seq_start_stream 参照)
+state "再生中" as s_play
+s_play : $led = 1\n約 3 秒おきに keep_link\nearphone_gone? を確認\n(05_activity_keep_link 参照)
+state "異常" as s_err
+s_err : $led = 2\n10 秒待つ
+state "後片付け" as s_clean
+s_clean : stop_stream (link_clear)\n$led = 0
+state "終了" as s_end
+
+[*] --> s_pw
+s_pw --> s_end : 約 60 秒応答なし / quit 1\n(systemd が 5 秒後に起動し直す)
+s_pw --> s_wait : PipeWire 応答あり / link_clear
+s_wait --> s_prep : bt_sink が見えた
+s_prep --> s_play : 成功
+s_prep --> s_err : 失敗
+s_play --> s_clean : earphone_gone? が true\n(3 回続けて bt_sink が空)
+s_err --> s_clean : 10 秒後
+s_clean --> s_wait : ON_DISCONNECT = :reconnect
+s_clean --> s_end : ON_DISCONNECT = :poweroff\n/ sudo -n poweroff, quit 0
+s_end --> [*]
+
+note right of s_clean
+  :poweroff のときは、再生後の切断だけでなく
+  準備の失敗 (異常) の後でも電源を切る。
+end note
+@enduml

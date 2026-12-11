@@ -1,0 +1,56 @@
+@startuml 01_deployment
+' 配置図: 機器と、その上で動くソフトウェアの置き場所
+' 実在の値は書かない (イヤホンのアドレスは rb/local.rb、利用者名は <ユーザー>)
+title pi-ldac-bridge 配置図
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+
+node "PC (Windows 11)" as pc {
+  component "再生アプリ" as player
+  component "USB オーディオ\n(UAC2 として認識)" as pcaudio
+  component "USB ネットワーク\n(NCM, 保守用 ssh)" as pcnet
+}
+
+node "Raspberry Pi Zero 2 W\n(Raspberry Pi OS)" as pi {
+  frame "カーネル" {
+    component "configfs USB ガジェット 'ldac'\nUAC2 96 kHz / 32 bit / 2 ch\n+ NCM (usb0)" as gadget
+    component "ACT LED\n/sys/class/leds/ACT" as led
+  }
+  frame "system サービス" {
+    component "ldac-gadget.service\n(/usr/local/sbin/ldac-gadget up)" as gsvc
+    component "NetworkManager\nusb0 = 169.254.77.2" as nm
+    component "cpu-performance.service\n(governor=performance)" as cpusvc
+    component "bluetoothd (BlueZ)" as bluez
+    component "systemd\n(電源断)" as sysd
+  }
+  frame "user サービス (<ユーザー>, linger で常駐)" {
+    component "PipeWire 1.4\ndefault.clock.rate 96000" as pw
+    component "WirePlumber 0.5\nLDAC hq / USB 入力 priority.driver=100" as wp
+    component "pipewire-pulse\n(pactl の窓口)" as pulse
+    component "libspa bluez5\n(libspa-0.2-bluetooth)\n+ libldacbt (LDAC 符号化)" as ldac
+    component "ldac-bridge.service\n$HOME/.local/bin/ldac-bridge\n(mruby/c)" as bridge
+  }
+}
+
+node "Bluetooth イヤホン\n(LDAC 対応)" as ear
+
+player --> pcaudio
+pcaudio --> gadget : USB (音声)
+pcnet <--> gadget : USB (NCM)
+gsvc ..> gadget : 作る
+nm ..> gadget : usb0 にアドレスを付ける
+gadget --> pw : alsa_input.*
+pw --> ldac
+ldac --> ear : Bluetooth LDAC (音声)
+ldac ..> bluez : 接続の管理
+wp ..> pw : 設定・つなぎ方
+pulse ..> pw
+bridge ..> pulse : pactl
+bridge ..> pw : pw-link
+bridge ..> bluez : bluetoothctl
+bridge ..> gadget : 有無の確認 /\n無ければ sudo -n ldac-gadget up
+bridge ..> led : write_file
+bridge ..> sysd : sudo -n poweroff\n(ON_DISCONNECT=:poweroff のとき)
+@enduml

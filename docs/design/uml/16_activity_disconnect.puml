@@ -1,0 +1,45 @@
+@startuml 16_activity_disconnect
+' 活動図: 切断の判定 (earphone_gone?) と後片付け (stop_stream = link_clear)。コマンドはコードのまま
+title 切断の判定と後片付け
+
+skinparam shadowing false
+
+partition "earphone_gone? -> true / false" {
+  start
+  :n = 0;
+  while (n < LOST_CHECKS (3)?) is (はい)
+    :bt_sink\ncapture: pactl list short sinks 2>/dev/null | cut -f2 | grep -F -m1 'bluez_output.<MAC_US>';
+    if (空でない?) then (はい)
+      :false を返す;
+      stop
+    else (いいえ)
+    endif
+    :n += 1;
+    if (n < 3?) then (はい)
+      :sleep WATCH_SEC (3 秒);
+    else (いいえ)
+    endif
+  endwhile (いいえ)
+  :true を返す\n(3 回とも空。判定に約 6 秒。\nメインの sleep 3 と合わせて、消えてから約 6〜9 秒);
+  stop
+}
+
+partition "link_clear (stop_stream)" {
+  start
+  if ($link_src が空?) then (いいえ)
+    :sh: pw-link -d <$link_src>:capture_FL <$link_sink>:playback_FL >/dev/null 2>&1;
+    :sh: pw-link -d <$link_src>:capture_FR <$link_sink>:playback_FR >/dev/null 2>&1;
+    note right : 終了コードは見ない
+  else (はい)
+  endif
+  :$link_src = ""\n$link_sink = "";
+  stop
+}
+
+note as N1
+  PipeWire の再起動などで出力が一瞬見えなくなるだけでは
+  切断と見なさない (USB を切ると PC 側の再生が止まるため)。
+  プロセスが再起動すると $link_src は空に戻るので、
+  前のプロセスが張った直結は外さない (再生は途切れない)。
+end note
+@enduml

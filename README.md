@@ -69,9 +69,12 @@ make install        # 再コンパイルしてサービスを再起動
 ```bash
 # PC から USB 経由で入れることを先に確かめる
 ssh <ユーザー>@169.254.77.2
-# 入れたら Pi の上で
-sudo rfkill block wifi
+# 入れたら Pi の上で (再起動しても戻らないよう 2 つとも行う)
+sudo nmcli radio wifi off
+echo dtoverlay=disable-wifi | sudo tee -a /boot/firmware/config.txt
 ```
+
+`sudo rfkill block wifi` だけでは、再起動で Wi-Fi が戻ることがある(2026-12-11 に実機で戻っていて、音が急に速くなる症状が出た)。
 
 Pi Zero 2 W は Wi-Fi と Bluetooth が 1 本のアンテナを共用している。以後の保守は USB 経由で行う。
 

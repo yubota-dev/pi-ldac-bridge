@@ -1,0 +1,64 @@
+@startuml 02_component
+' 部品図: ldac-bridge の部品と、外部コマンドとのつながり
+' (関数と定数の一覧は 09_class)
+title ldac-bridge の部品構成
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+package "ldac-bridge (1 つの実行ファイル)" {
+  component "src/main.c\nC ホスト\nMRBC_MEMORY_SIZE 256 KB" as host
+  interface "sh(cmd)\nsystem()" as m_sh
+  interface "capture(cmd)\npopen(), 最大 2047 バイト" as m_cap
+  interface "write_file(path, s)\nfopen/fputs" as m_wf
+  interface "quit(code)" as m_quit
+  component "mruby/c VM\n(release3.4, mrbc_run)" as vm
+
+  package "タスク 1: bridge" {
+    component "rb/config.rb + rb/local.rb\n設定と BT_MAC" as cfg
+    component "rb/bridge.rb\n接続の判断とつなぎ替え" as br
+  }
+  package "タスク 2: led" {
+    component "rb/led.rb\nLED の点灯パターン" as ledrb
+  }
+  rectangle "$led\n(タスク間で共有する唯一の変数)\n0=待ち 1=再生中 2=異常" as gled
+}
+
+package "外部コマンド・ファイル" {
+  component "pactl" as pactl
+  component "pw-link" as pwlink
+  component "bluetoothctl" as btctl
+  component "sudo -n ldac-gadget up\nsudo -n poweroff" as sudo
+  component "/sys/class/leds/ACT/\ntrigger, brightness" as sysled
+  component "/sys/kernel/config/\nusb_gadget/ldac/UDC" as udc
+}
+
+host - m_sh
+host - m_cap
+host - m_wf
+host - m_quit
+host --> vm : タスク 2 つを登録
+vm --> br
+vm --> ledrb
+br ..> cfg : 定数
+br --> gled : 書く
+ledrb --> gled : 読む
+
+br ..> m_sh
+br ..> m_cap
+br ..> m_quit
+ledrb ..> m_wf
+
+host ..> pactl : sh / capture
+host ..> pwlink : sh / capture
+host ..> btctl : sh
+host ..> sudo : sh
+host ..> udc : sh (test -e)
+host ..> sysled : write_file
+
+note bottom of host
+  C のメソッドを実行している間は全タスクが止まる
+  (02_detailed_design.md の M6、実機で 5.07 秒 / 3.08 秒)。
+  bluetoothctl connect には timeout 20 をつけて上限を決めている。
+end note
+@enduml

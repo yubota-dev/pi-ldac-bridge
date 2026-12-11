@@ -1,0 +1,28 @@
+@startuml 07_pipewire_graph
+' 部品図の記法で描いた、PipeWire の中の音の通り道。
+' 速さ合わせの部品 (loopback) をはさまずに直結する
+title PipeWire の中の音の通り道
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+left to right direction
+
+component "alsa_input.platform-3f980000.usb.*\n(USB ガジェットの入力)\npriority.driver = 100\nperiod-size 1024 / headroom 4096\nsuspend しない" as src
+component "bluez_output.<アドレス>.*\n(イヤホンへの出力)\nLDAC hq / 96 kHz\nlibldacbt で符号化" as sink
+node "Bluetooth イヤホン" as ear
+
+src --> sink : capture_FL → playback_FL\n(pw-link)
+src --> sink : capture_FR → playback_FR\n(pw-link)
+sink --> ear : Bluetooth LDAC
+
+note top of sink
+  driver (時計を刻む側) は bluez_output。
+  USB 入力は follower として同じ時計で動く。
+end note
+
+note bottom of src
+  PC がつなぎ直すと USB 入力が作り直され、直結が消える。
+  約 3 秒おきの見張り (keep_link) が張り直す。
+  USB 入力が現れるまでは何もしない。
+end note
+@enduml

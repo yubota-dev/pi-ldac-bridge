@@ -1,0 +1,65 @@
+@startuml 11_activity_main_loop
+' 活動図: bridge タスクの全体 (rb/bridge.rb の最上位の流れ)。コマンドはコードのまま
+title bridge タスクの全体の流れ
+
+skinparam shadowing false
+
+start
+:$led = 0\n$link_src = "", $link_sink = ""\nMAC_US = BT_MAC.tr(":", "_")\nCARD = "bluez_card." + MAC_US;
+:log "start (mruby/c <MRUBYC_VERSION>) target=<BT_MAC>";
+
+group wait_audio
+  :n = 0;
+  while (audio_ready?\nsh: pactl info >/dev/null 2>&1\n終了コードが 0?) is (いいえ)
+    :n += 1;
+    if (n > 30?) then (はい)
+      :log "ERROR: PipeWire (pipewire-pulse) に繋がらない";
+      :quit 1\n(systemd が 5 秒後に起動し直す);
+      end
+    endif
+    :sleep 2;
+  endwhile (はい)
+end group
+
+:link_clear\n(起動直後は $link_src が空なので何もしない);
+note right
+  起動時に USB は切らない。
+  デーモンの再起動で PC 側の再生を止めないため。
+end note
+
+repeat
+  group wait_earphone
+    :$led = 0\nn = 0;
+    while (bt_sink が空?) is (はい)
+      if (n % 12 == 0?) then (はい)
+        :log "connecting to <BT_MAC> ...";
+      endif
+      :bt_connect\nsh: timeout 20 bluetoothctl connect <BT_MAC> >/dev/null 2>&1\n(終了コードは見ない。最大 20 秒);
+      :n += 1;
+      if (bt_sink が空?) then (はい)
+        :sleep RETRY_SEC (5 秒);
+      endif
+    endwhile (いいえ)
+    :log "earphone connected: <出力名>";
+  end group
+
+  if (start_stream\n(04_seq_start_stream)) then (true)
+    :$led = 1;
+    :見張り\n(05_activity_keep_link)\nearphone_gone? が true になるまで;
+    :log "earphone disconnected";
+  else (false)
+    :$led = 2;
+    :sleep 10;
+  endif
+
+  :stop_stream = link_clear\n(16_activity_disconnect);
+  :$led = 0;
+
+  if (ON_DISCONNECT == :poweroff?) then (はい)
+    :log "poweroff";
+    :sh: sudo -n poweroff\n(終了コードは見ない);
+    :quit 0;
+    end
+  endif
+repeat while (:reconnect) is (イヤホン待ちへ)
+@enduml

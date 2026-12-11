@@ -1,0 +1,51 @@
+@startuml 10_usecase
+' ユースケース図: 使う人・外の機器と、ldac-bridge の機能のつながり
+title ldac-bridge のユースケース
+
+skinparam shadowing false
+left to right direction
+
+actor "聴く人" as listener
+actor "保守する人" as admin
+actor "PC\n(Windows 11)" as pc <<外部システム>>
+actor "Bluetooth イヤホン" as ear <<外部システム>>
+
+rectangle "Raspberry Pi Zero 2 W 一式 (ldac-bridge と保守の道具)" {
+  usecase "PC の音を\nイヤホンで聴く" as UC1
+  usecase "USB オーディオ機器として\n見える" as UC2
+  usecase "イヤホンに\n自動で接続する" as UC3
+  usecase "LDAC に\n切り替える" as UC4
+  usecase "USB 入力と出力を\n直結する" as UC5
+  usecase "直結が消えたら\n張り直す" as UC6
+  usecase "切断後に\n再接続を待つ" as UC7
+  usecase "切断で\n電源を切る" as UC8
+  usecase "状態を LED で\n知らせる" as UC9
+  usecase "イヤホンを\nペアリングする\n(scripts/pair.sh)" as UC10
+  usecase "USB 経由で\nssh 保守する" as UC11
+  usecase "設定を変えて\n入れ直す\n(make && make install)" as UC12
+}
+
+listener -- UC1
+listener -- UC9
+pc -- UC2
+UC1 ..> UC2 : <<include>>
+UC1 ..> UC3 : <<include>>
+UC1 ..> UC5 : <<include>>
+UC4 ..> UC3 : <<extend>>\n(コーデックが LDAC でないとき)
+UC6 ..> UC1 : <<extend>>\n(PC がつなぎ直したとき)
+UC7 ..> UC1 : <<extend>>\n(イヤホンが切れたとき,\nON_DISCONNECT=:reconnect)
+UC8 ..> UC1 : <<extend>>\n(イヤホンが切れたとき, または準備に失敗したとき,\nON_DISCONNECT=:poweroff)
+UC7 ..> UC3 : <<include>>
+UC3 -- ear
+UC4 -- ear
+
+admin -- UC10
+admin -- UC11
+admin -- UC12
+UC10 -- ear
+UC11 -- pc
+
+note "UC7 と UC8 は config.rb の ON_DISCONNECT で\nどちらか一方だけが動く" as N1
+N1 .. UC7
+N1 .. UC8
+@enduml

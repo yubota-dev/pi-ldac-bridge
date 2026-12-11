@@ -1,0 +1,106 @@
+@startuml 04_seq_start_stream
+' 順序図: イヤホンが繋がった直後の準備 (start_stream)。コマンドはコードのまま
+' <MAC_US> = BT_MAC の ":" を "_" にしたもの、<CARD> = bluez_card.<MAC_US>
+title start_stream の流れ (rb/bridge.rb)
+
+skinparam shadowing false
+skinparam maxMessageSize 420
+autonumber
+
+participant "メインループ" as main
+participant "start_stream\n(bridge.rb)" as br
+participant "sh / capture\n(main.c)" as c
+participant "pactl\n(pipewire-pulse)" as pactl
+participant "configfs\n/ ldac-gadget" as gad
+participant "pw-link\n(PipeWire)" as pwl
+
+main -> br : start_stream
+br -> br : sleep 2 (プロファイルが落ち着くのを待つ)
+
+== ensure_codec ==
+br -> c : capture (bt_codec)
+c -> pactl : pactl list sinks 2>/dev/null | grep -F -A60 'bluez_output.<MAC_US>' | grep -m1 'api.bluez5.codec' | cut -d'"' -f2
+pactl --> br : "ldac" など (無ければ空)
+opt コーデックが WANT_CODEC ("ldac") でない
+  br -> c : capture (codec_id)
+  c -> pactl : pactl send-message /card/<CARD>/bluez list-codecs 2>/dev/null | tr '{' '\\n' | grep -i '"description":"ldac"' | cut -d'"' -f4
+  pactl --> br : 番号 (LDAC は "8")。無ければ空
+  br -> br : log "codec is '<今>', switching to ldac (id=<番号>)"
+  opt 番号が空でない
+    br -> c : sh
+    c -> pactl : pactl send-message /card/<CARD>/bluez switch-codec <番号> >/dev/null 2>&1
+    note right : 終了コードは見ない
+  end
+  br -> br : sleep 3
+  br -> c : capture (bt_codec)
+  c -> pactl : (上と同じ)
+  pactl --> br : コーデック名
+end
+br -> c : capture (bt_spec)
+c -> pactl : pactl list sinks 2>/dev/null | grep -F -A8 'bluez_output.<MAC_US>' | grep -m1 -i 'Sample Spec' | cut -d: -f2
+pactl --> br : " float32le 2ch 96000Hz" の形
+br -> br : log "codec=<名前> spec=<strip した値>"
+opt それでも ldac でない
+  br -> br : log "WARNING: ldac で繋がっていない (イヤホン側の設定とマルチポイントを確認)"
+  note right : 止めずに続ける (AAC / SBC でも音は出す)
+end
+
+== 出力先 ==
+br -> c : capture (bt_sink)
+c -> pactl : pactl list short sinks 2>/dev/null | cut -f2 | grep -F -m1 'bluez_output.<MAC_US>'
+pactl --> br : 出力名 (無ければ空)
+break 空
+  br --> main : false
+end
+
+== gadget_load ==
+br -> c : sh (gadget_loaded?)
+c -> gad : test -e /sys/kernel/config/usb_gadget/ldac/UDC
+gad --> br : 終了コード
+opt 0 でない (ガジェットが無い)
+  br -> c : sh
+  c -> gad : sudo -n /usr/local/sbin/ldac-gadget up >/dev/null 2>&1
+  gad --> br : 終了コード
+  break 0 でない
+    br -> br : log "ERROR: USB ガジェットを作れない (ldac-gadget up)"
+    br --> main : false
+  end
+end
+
+== USB 入力を待つ ==
+br -> c : capture (usb_source)
+c -> pactl : pactl list short sources 2>/dev/null | cut -f2 | grep -v '\\.monitor$' | grep -m1 '^alsa_input\\.'
+pactl --> br : 入力名 (無ければ空)
+loop 空 かつ n < 20 の間
+  br -> br : sleep 1, n += 1
+  br -> c : capture (usb_source)
+  c -> pactl : (上と同じ)
+  pactl --> br : 入力名 (無ければ空)
+end
+break まだ空
+  br -> br : log "ERROR: USB ガジェットの入力が PipeWire に現れない"
+  br --> main : false
+end
+
+== 直結 (link_start) ==
+br -> c : sh
+c -> pwl : pw-link <入力>:capture_FL <出力>:playback_FL >/dev/null 2>&1
+br -> c : sh
+c -> pwl : pw-link <入力>:capture_FR <出力>:playback_FR >/dev/null 2>&1
+note right : 終了コードは見ない (既にあると失敗するため)
+br -> br : $link_src = 入力, $link_sink = 出力
+br -> c : capture (link_ok?)
+c -> pwl : pw-link -l 2>/dev/null | grep -A1 '^<入力>:capture_F[LR]$' | grep -c '<出力>:playback_F[LR]'
+pwl --> br : 本数の文字列
+break "2" でない
+  br -> br : log "ERROR: 直結できない (<入力> -> <出力>)"
+  br --> main : false
+end
+
+== 仕上げ ==
+br -> c : sh
+c -> pactl : pactl set-default-sink <出力> >/dev/null 2>&1
+note right : 終了コードは見ない
+br -> br : log "streaming: <入力> -> <出力>"
+br --> main : true
+@enduml

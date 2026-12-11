@@ -1,0 +1,37 @@
+@startuml 08_seq_boot
+' 順序図: 電源を入れてから接続待ちになるまで (systemd の起動順)
+title 起動の順番
+
+skinparam shadowing false
+
+participant "カーネル" as kern
+participant "systemd\n(system)" as sys
+participant "ldac-gadget.service" as gsvc
+participant "NetworkManager" as nm
+participant "cpu-performance.service\n/ bluetoothd" as cpu
+participant "systemd\n(user: <ユーザー>)" as usr
+participant "pipewire / pipewire-pulse\n/ wireplumber" as pw
+participant "ldac-bridge.service" as br
+
+kern -> kern : dtoverlay=dwc2 (peripheral)
+sys -> sys : modules-load: dwc2\ntmpfiles: ACT LED を書けるようにする
+sys -> gsvc : systemd-modules-load の後\nNetworkManager の前
+gsvc -> gsvc : ldac-gadget up\n(UAC2 + NCM を作り UDC に結ぶ)
+sys -> nm : 起動
+nm -> nm : usb0 に 169.254.77.2 を付ける
+sys -> cpu : 起動 (順番は決めていない)
+sys -> usr : 起動時に user マネージャー開始\n(enable-linger, ログイン不要)
+usr -> pw : 起動
+usr -> br : pipewire 3 つの後に起動\n(LC_ALL=C)
+br -> br : main.c: mrbc_init, メソッド 4 つ登録,\nbridge / led タスク作成, mrbc_run
+br -> pw : wait_audio (pactl info)
+br -> br : link_clear → イヤホン待ちへ
+
+note over br
+  ldac-bridge.service は ldac-gadget.service の後と決めていない。
+  ガジェットが無ければ start_stream の gadget_load が
+  sudo -n ldac-gadget up で作る (04_seq_start_stream 参照)。
+  異常終了したら Restart=on-failure, 5 秒後に再起動。
+  起動時に USB は切らない (PC 側の再生を止めないため)。
+end note
+@enduml

@@ -77,9 +77,12 @@ cat <<'EOS'
 完了。次の手順:
   1. sudo reboot
   2. イヤホンをペアリングする (初回のみ。README の「ペアリング」参照)
-  3. rb/config.rb の BT_MAC を書き換えて  make install
+  3. cp rb/local.rb.example rb/local.rb として BT_MAC を書き、 make install
   4. ログを見る:  sudo journalctl _SYSTEMD_USER_UNIT=ldac-bridge.service -f
   5. PC から USB 経由で SSH できることを確かめる:  ssh <ユーザー>@169.254.77.2
-  6. 確かめられたら Wi-Fi を止める (実機と同じ状態):  sudo rfkill block wifi
+  6. 確かめられたら Wi-Fi を止める (実機と同じ状態)。再起動しても戻らないよう 2 つとも行う:
+       sudo nmcli radio wifi off
+       echo dtoverlay=disable-wifi | sudo tee -a /boot/firmware/config.txt   (次の起動から有効)
+     rfkill block だけでは再起動で戻ることがある (2026-12-11 に実機で戻っていた)。
      Wi-Fi と Bluetooth は 1 本のアンテナを共用している。止める前に必ず 5 を確かめること
 EOS

@@ -1,0 +1,83 @@
+@startuml 13_activity_c_methods
+' 活動図: C ホストの起動と 4 つのメソッド (src/main.c)
+title C ホスト (src/main.c)
+
+skinparam shadowing false
+
+partition "main()" {
+  start
+  :mrbc_init(memory_pool, MRBC_MEMORY_SIZE)\n(静的配列 256 KB);
+  :mrbc_define_method(0, 0, "sh", c_sh)\nmrbc_define_method(0, 0, "capture", c_capture)\nmrbc_define_method(0, 0, "write_file", c_write_file)\nmrbc_define_method(0, 0, "quit", c_quit)\n(クラス 0 = Object。Ruby のどこからでも呼べる);
+  if (mrbc_create_task(bridge_bytecode) と\nmrbc_create_task(led_bytecode) が成功?) then (はい)
+    :mrbc_run()\n(全タスクが終わるまで戻らない);
+    :return 0;
+  else (いいえ)
+    :return 1;
+  endif
+  stop
+}
+
+partition "sh(cmd) -> Integer" {
+  start
+  if (引数 1 つ かつ String?) then (はい)
+    :st = system(cmd)\n(/bin/sh -c で実行。終わるまで待つ);
+    if (st != -1 かつ WIFEXITED(st)?) then (はい)
+      :WEXITSTATUS(st) を返す (0〜255);
+    else (いいえ)
+      :-1 を返す;
+    endif
+  else (いいえ)
+    :-1 を返す;
+  endif
+  stop
+}
+
+partition "capture(cmd) -> String" {
+  start
+  :buf[2048], len = 0;
+  if (引数 1 つ かつ String?) then (はい)
+    :fp = popen(cmd, "r");
+    if (fp がある?) then (はい)
+      while (len < 2047 かつ fread で読めた?) is (はい)
+        :len += 読んだバイト数;
+      endwhile (いいえ)
+      :残りを 256 バイトずつ読み捨てる\n(子を SIGPIPE で終わらせないため);
+      :pclose(fp)\n(終了コードは見ない);
+    endif
+  endif
+  :末尾の \\n \\r 空白 タブを取り除く;
+  :String を返す (失敗なら空文字列);
+  stop
+}
+
+partition "write_file(path, str) -> true / false" {
+  start
+  if (引数 2 つ かつ どちらも String?) then (はい)
+    :fp = fopen(path, "w");
+    if (fp がある?) then (はい)
+      :r = fputs(str, fp);
+      if (fclose(fp) == 0 かつ r >= 0?) then (はい)
+        :true を返す;
+        stop
+      endif
+    endif
+  endif
+  :false を返す;
+  stop
+}
+
+partition "quit(code)" {
+  start
+  :code = 引数が Integer ならその値、無ければ 0;
+  :fflush(NULL);
+  :exit(code)\n(0 以外なら systemd が 5 秒後に起動し直す);
+  end
+}
+
+note as N1
+  C のメソッドを実行している間、VM はタスクを切り替えない。
+  sh / capture の間は led タスクも止まる
+  (実測 5.07 秒 / 3.08 秒、02_detailed_design.md の M6)。
+  sh / capture に時間の上限は無い。
+end note
+@enduml

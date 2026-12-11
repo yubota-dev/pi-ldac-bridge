@@ -48,7 +48,7 @@
 | 項目 | 値 |
 |---|---|
 | USB（usb0） | NetworkManager の接続名 netplan-usb0、169.254.77.2/16 手動、IPv6 無効、自動接続。PC 側は 169.254.x.x が自動で付く |
-| Wi-Fi | **rfkill で停止（Soft blocked: yes）**。開発と保守は USB 経由の SSH で行う |
+| Wi-Fi | **停止**。2026-12-11 から config.txt の `dtoverlay=disable-wifi` と `nmcli radio wifi off` で止める（それまでの rfkill の停止は再起動で戻っていた）。開発と保守は USB 経由の SSH で行う |
 | SSH | 鍵認証。sudo をパスワード無しで使うのは `ldac-gadget up` と `poweroff` の 2 つだけでよい（設定例は docs/design/02_detailed_design.md） |
 
 ## 音声の設定（リポジトリの conf/ と実機は同一）

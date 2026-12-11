@@ -1,0 +1,43 @@
+@startuml 12_activity_ensure_codec
+' 活動図: コーデックを LDAC にそろえる (ensure_codec と codec_id)。コマンドはコードのまま
+title ensure_codec と codec_id
+
+skinparam shadowing false
+
+start
+:codec = bt_codec\ncapture: pactl list sinks 2>/dev/null | grep -F -A60 'bluez_output.<MAC_US>' | grep -m1 'api.bluez5.codec' | cut -d'"' -f2;
+note right
+  前提の形: 出力名の行から 60 行以内に
+  api.bluez5.codec = "ldac"
+  の行がある。" で区切った 2 番目を取る。
+end note
+if (codec == WANT_CODEC ("ldac")?) then (はい)
+else (いいえ)
+  group codec_id
+    :capture: pactl send-message /card/<CARD>/bluez list-codecs 2>/dev/null | tr '{' '\\n' | grep -i '"description":"ldac"' | cut -d'"' -f4;
+    note right
+      前提の形 (PipeWire 1.4。名前ではなく番号が返る):
+      [{"name":"8","description":"LDAC"},{"name":"1","description":"SBC"},...]
+      { で行に分け、description が一致する行の
+      " で区切った 4 番目 (name の値) を取る。
+      大文字小文字は無視 (grep -i)。
+    end note
+  end group
+  :id = 結果 (LDAC は "8"。無ければ空);
+  :log "codec is '<codec>', switching to ldac (id=<id>)";
+  if (id が空?) then (いいえ)
+    :sh: pactl send-message /card/<CARD>/bluez switch-codec <id> >/dev/null 2>&1\n(終了コードは見ない);
+  else (はい)
+  endif
+  :sleep 3;
+  :codec = bt_codec;
+endif
+:spec = bt_spec\ncapture: pactl list sinks 2>/dev/null | grep -F -A8 'bluez_output.<MAC_US>' | grep -m1 -i 'Sample Spec' | cut -d: -f2;
+:log "codec=<codec> spec=<spec.strip>"\n(例: codec=ldac spec=float32le 2ch 96000Hz);
+if (codec == WANT_CODEC?) then (はい)
+else (いいえ)
+  :log "WARNING: ldac で繋がっていない (イヤホン側の設定とマルチポイントを確認)";
+  note right : 止めずに続ける。AAC / SBC で音を出す
+endif
+stop
+@enduml

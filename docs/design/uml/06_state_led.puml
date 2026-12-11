@@ -1,0 +1,36 @@
+@startuml 06_state_led
+' 状態遷移図: LED タスク (rb/led.rb) が $led の値を見て点灯を変える
+' 値が変わってから反映されるのは、いまの点滅 1 周が終わった後 (最大 1 秒)
+title ACT LED の表示
+
+skinparam shadowing false
+
+state 初期化
+初期化 : write_file(".../ACT/trigger", "none")\nled(false) で書けるか試す
+state 無効
+無効 : "[led] ... LED 表示は無効" を出す
+state "ゆっくり点滅 ($led = 0)" as slow
+slow : 点灯 500 ms / 消灯 500 ms\n(PipeWire 待ち・イヤホン待ち・準備・後片付け)
+state "点灯 ($led = 1)" as on
+on : 点灯したまま\n(1000 ms ごとに見直す)\n(再生中)
+state "速い点滅 ($led = 2)" as fast
+fast : 点灯 100 ms / 消灯 100 ms\n(異常)
+
+[*] --> 初期化
+初期化 --> 無効 : 書けない (権限が無い等)
+無効 --> [*] : タスク終了
+初期化 --> slow : 書けた
+slow --> on : [$led == 1]
+slow --> fast : [$led == 2]
+on --> slow : [$led == 0]
+fast --> slow : [$led == 0]
+
+note right of slow
+  $led を書くのは bridge タスク、読むのは led タスク。
+  bridge が C のメソッドでコマンドを実行している間は
+  led タスクも止まる。イヤホン待ちでは
+  bluetoothctl connect (timeout 20) の間、
+  最大 20 秒ずつ点滅が止まる (設計書の課題 I6)。
+  LED に書く権限は /etc/tmpfiles.d/ldac-bridge-led.conf で与える。
+end note
+@enduml
